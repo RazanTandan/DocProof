@@ -5,11 +5,11 @@ import sys
 from pathlib import Path
 
 from docproof.answer import MAX_QUESTION_CHARS, PROMPT_VERSIONS, answer_question
-from docproof.config import Settings, SettingsError, load_settings
+from docproof.config import SettingsError, load_settings
 from docproof.documents import DocumentError, load_folder
 from docproof.llm import GeminiClient, LLMError
-from docproof.search import MODES, Mode, SearchError, SearchResult, check_vectors_usable, search
-from docproof.store import Store, StoreError, embed_with_cache, index_folder
+from docproof.search import MODES, Mode, SearchError, SearchResult, find_passages
+from docproof.store import Store, StoreError, index_folder
 
 
 def cmd_chunks(folder: Path) -> int:
@@ -71,29 +71,6 @@ def cmd_index(folder: Path) -> int:
     return 0
 
 
-def find_passages(
-    settings: Settings, question: str, mode: Mode | None, top_k: int
-) -> tuple[list[SearchResult], Mode]:
-    """Search the index. Without a mode, use hybrid with a key and keyword without one."""
-    if not settings.db_path.exists():
-        raise StoreError("No index found. Run `docproof index <folder>` first.")
-    if mode is None:
-        mode = "hybrid" if settings.has_api_key else "keyword"
-    with Store(settings.db_path) as store:
-        index = store.load_index()
-        query_vector = None
-        if mode != "keyword":
-            if not settings.has_api_key:
-                raise SearchError(f"{mode} search needs GEMINI_API_KEY. Use --mode keyword.")
-            check_vectors_usable(index, settings.embedding_model)
-            with GeminiClient(settings) as client:
-                vectors, _ = embed_with_cache(
-                    store, client, settings.embedding_model, [question], batch_size=1
-                )
-            query_vector = vectors[0]
-    return search(index, question, mode, top_k, query_vector), mode
-
-
 def cmd_search(question: str, mode: Mode | None, top_k: int) -> int:
     settings = load_settings()
     if mode is None and not settings.has_api_key:
@@ -146,6 +123,15 @@ def cmd_ask(question: str, prompt_version: str, mode: Mode | None, top_k: int) -
     return 0
 
 
+def cmd_serve(port: int) -> int:
+    """Start the web page. The host is fixed to 127.0.0.1: this computer only."""
+    import uvicorn
+
+    print(f"DocProof is running at http://127.0.0.1:{port}  (press Ctrl+C to stop)")
+    uvicorn.run("docproof.web:app", host="127.0.0.1", port=port, log_level="warning")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="docproof", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -166,6 +152,9 @@ def build_parser() -> argparse.ArgumentParser:
     ask.add_argument("--prompt", choices=PROMPT_VERSIONS, default="v2")
     ask.add_argument("--mode", choices=MODES, default=None)
     ask.add_argument("--top-k", type=int, default=4)
+
+    serve = commands.add_parser("serve", help="start the web page on http://127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
     return parser
 
 
@@ -180,6 +169,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_search(args.question, args.mode, args.top_k)
         if args.command == "ask":
             return cmd_ask(args.question, args.prompt, args.mode, args.top_k)
+        if args.command == "serve":
+            return cmd_serve(args.port)
     except (DocumentError, SettingsError, StoreError, SearchError, LLMError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

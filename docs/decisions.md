@@ -54,3 +54,13 @@ A short record of each choice and why. Newest at the bottom.
 - **The run stops cleanly on any API error**, keeping its cache, instead of scoring a failed call as a wrong answer.
 - **v2 was not changed after tuning.** It scored 15/15 on the tuning set, and changing it would only have fitted noise. The founder froze it before the held-back run.
 - **`results.md` is only written for a run of all 30 questions**, so a partial run can never be mistaken for the result.
+
+## M5: web page and release
+
+- **One HTML page plus one JSON endpoint (`POST /api/ask`)**, built on the same functions as the command line (`find_passages` moved into `search.py` so both can use it). No JavaScript framework and no build step.
+- **All document and model text is shown with `textContent`, never as HTML.** A test checks that the page script contains no `innerHTML`, `outerHTML`, `insertAdjacentHTML` or `document.write`.
+- **A Content-Security-Policy of `default-src 'self'`**, which is why the script and styles are separate files rather than inline: the browser runs only code served by DocProof.
+- **The server listens on `127.0.0.1` only**, with no option to change the host. Questions are limited to 1 to 500 characters (spaces trimmed), checked by the request model.
+- **API errors become readable HTTP errors**: 400 for a missing index or bad settings, 429 for a free-tier limit, 502 for other API failures. The key never appears in them (tested).
+- **`/?q=...` fills in and asks a question.** Added so the README screenshot could be taken from a real run with headless Edge.
+- **MIT licence**, chosen by the founder.

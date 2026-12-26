@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DocProof</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>DocProof</h1>
+      <p class="tagline">Ask about the sample documents. Every quote in the answer is checked in code.</p>
+    </header>
+
+    <form id="ask-form">
+      <label for="question">Question</label>
+      <textarea id="question" name="question" rows="2" maxlength="500" required
+                placeholder="How many days of annual leave do full-time employees get?"></textarea>
+      <div class="controls">
+        <label>Prompt
+          <select id="prompt"><option value="v2">v2 (improved)</option><option value="v1">v1 (baseline)</option></select>
+        </label>
+        <label>Search
+          <select id="mode">
+            <option value="">automatic</option>
+            <option value="hybrid">hybrid</option>
+            <option value="vector">vector</option>
+            <option value="keyword">keyword</option>
+          </select>
+        </label>
+        <button type="submit" id="ask-button">Ask</button>
+      </div>
+    </form>
+
+    <p class="limit"><strong>verified</strong> means every quote was found in the passage it cites.
+      It does not prove that the answer is correct or that the quote supports it.</p>
+
+    <section id="result" hidden>
+      <div id="status" class="status"></div>
+      <p id="answer" class="answer"></p>
+      <p id="problem" class="problem"></p>
+      <h2 id="citations-title">Citations</h2>
+      <ul id="citations" class="citations"></ul>
+      <details id="passages-box">
+        <summary id="passages-title">Passages sent to the model</summary>
+        <ol id="passages" class="passages"></ol>
+      </details>
+      <p id="meta" class="meta"></p>
+    </section>
+
+    <p id="error" class="error" hidden></p>
+  </main>
+</body>
+</html>

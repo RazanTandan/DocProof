@@ -8,8 +8,10 @@ from typing import Literal
 
 import numpy as np
 
+from docproof.config import Settings
 from docproof.documents import Chunk
-from docproof.store import Index
+from docproof.llm import GeminiClient
+from docproof.store import Index, Store, StoreError, embed_with_cache
 
 Mode = Literal["vector", "keyword", "hybrid"]
 MODES: tuple[Mode, ...] = ("vector", "keyword", "hybrid")
@@ -118,3 +120,26 @@ def search(
 
     ranking = rankings[0] if len(rankings) == 1 else reciprocal_rank_fusion(rankings)
     return [SearchResult(chunk=index.chunks[i], score=s) for i, s in ranking[:top_k]]
+
+
+def find_passages(
+    settings: Settings, question: str, mode: Mode | None, top_k: int
+) -> tuple[list[SearchResult], Mode]:
+    """Search the index. Without a mode, use hybrid with a key and keyword without one."""
+    if not settings.db_path.exists():
+        raise StoreError("No index found. Run `docproof index <folder>` first.")
+    if mode is None:
+        mode = "hybrid" if settings.has_api_key else "keyword"
+    with Store(settings.db_path) as store:
+        index = store.load_index()
+        query_vector = None
+        if mode != "keyword":
+            if not settings.has_api_key:
+                raise SearchError(f"{mode} search needs GEMINI_API_KEY. Use keyword mode.")
+            check_vectors_usable(index, settings.embedding_model)
+            with GeminiClient(settings) as client:
+                vectors, _ = embed_with_cache(
+                    store, client, settings.embedding_model, [question], batch_size=1
+                )
+            query_vector = vectors[0]
+    return search(index, question, mode, top_k, query_vector), mode
