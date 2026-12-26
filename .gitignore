@@ -17,3 +17,6 @@ eval/cache/
 
 # Private study notes
 learning/
+
+# Private project brief (local only)
+DOCPROOF_HANDOFF.md
