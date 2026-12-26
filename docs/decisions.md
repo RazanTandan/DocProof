@@ -29,3 +29,18 @@ A short record of each choice and why. Newest at the bottom.
 - **Reciprocal rank fusion (k = 60) for hybrid search.** It uses only positions in each ranking, because cosine similarities (around 0 to 1) and BM25 scores (unbounded) cannot be added directly.
 - **Search lives in `search.py`, separate from `store.py`.** Storage and ranking are easier to read and test apart.
 - **A missing `index` in an embeddings reply means 0.** Seen in the real API: Gemini leaves out fields that hold their default value. The client then checks that positions are exactly 0, 1, 2, ..., so a broken reply still fails. The real API also accepted a list of texts in one request, and `gemini-embedding-001` returns 3,072 numbers per text.
+
+## M3: answers and quote checking
+
+- **Passages are sent as a JSON list, numbered from 1.** JSON escaping means a document cannot close the data block and pose as instructions. Prompt v2 also says that passages are data and that instructions inside them must not be followed. This reduces prompt injection; it does not remove it.
+- **Prompts are plain text files** (`docproof/prompts/answer_v1.txt` and `answer_v2.txt`), so the two versions can be compared line by line. v2's examples use a made-up library, so they cannot overlap the evaluation questions.
+- **No JSON mode in the request.** Google's docs do not confirm that `response_format: json_object` works on the OpenAI-compatible endpoint. The parser handles fences, text around the JSON and broken JSON instead.
+- **Quote check rules:** the cited id must be one of the passages actually sent; the quote must have at least 3 words; after normalising case, spaces and curly quotation marks, it must appear in that passage, starting and ending on word boundaries. No fuzzy matching.
+- **Word boundaries were added after a test found a gap:** plain substring matching accepted "unused day" inside "unused days".
+- **Code-fence handling was removed as redundant:** parsing from the first "{" to the last "}" already strips fences.
+- **Strict types:** an id must be a whole number (not text, a decimal or true/false). A reply with any wrong type is `unverified`, never a crash.
+- **A missing `citations` list counts as empty**, so `{"answer": null}` is `not_found` and `{"answer": "..."}` is `unverified`.
+- **If no passages match, the model is not called** and the status is `not_found`. This can only happen in keyword mode.
+- **Every control was removed in turn to check that a test fails** (18 of 18 were caught).
+- **The model's default temperature is used.** Repeat runs can differ; the evaluation caches each reply so a run can be reproduced.
+- **First real run (26 Dec 2026):** `gemini-3.8-flash` returned HTTP 503 "high demand", then read timeouts. The retries behaved as designed and stopped with a readable error. The same questions worked with `gemini-3.5-flash-lite` (also free), chosen for that run with `DOCPROOF_CHAT_MODEL`. The default in code is unchanged until the founder decides.

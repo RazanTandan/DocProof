@@ -1,0 +1,4 @@
+Answer the question using the passages you are given. Cite the passages you used, with a quote from each.
+
+Reply with JSON only, in this form:
+{"answer": "your answer, or null if you cannot answer", "citations": [{"id": 1, "quote": "text from the passage"}]}

@@ -78,6 +78,26 @@ class GeminiClient:
             raise LLMError("embeddings reply had missing or repeated positions")
         return np.array(vectors, dtype=np.float32)
 
+    def chat(self, system: str, user: str) -> str:
+        """Send one system and one user message; return the model's reply text."""
+        body = {
+            "model": self._settings.chat_model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+        }
+        data = self._post("chat/completions", body)
+        try:
+            choice = data["choices"][0]
+            content = choice["message"].get("content")
+        except (KeyError, IndexError, TypeError, AttributeError) as error:
+            raise LLMError(f"chat reply had an unexpected shape ({error!r})") from None
+        if not isinstance(content, str) or content.strip() == "":
+            reason = choice.get("finish_reason", "unknown") if isinstance(choice, dict) else "?"
+            raise LLMError(f"the model returned no text (finish_reason: {reason})")
+        return content
+
     # --- internals ------------------------------------------------------------
 
     def _wait_for_turn(self) -> None:

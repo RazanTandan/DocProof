@@ -73,6 +73,37 @@ def test_repeated_positions_are_rejected() -> None:
         make_client(Recorder([reply]), []).embed(["a", "b"])
 
 
+def test_chat_sends_system_and_user_messages_and_returns_the_text() -> None:
+    reply = httpx.Response(
+        200, json={"choices": [{"message": {"role": "assistant", "content": '{"answer": null}'}}]}
+    )
+    recorder = Recorder([reply])
+    assert make_client(recorder, []).chat("SYSTEM", "USER") == '{"answer": null}'
+    request = recorder.requests[0]
+    assert request.url.path.endswith("/v1beta/openai/chat/completions")
+    assert json.loads(request.content) == {
+        "model": "gemini-3.8-flash",
+        "messages": [
+            {"role": "system", "content": "SYSTEM"},
+            {"role": "user", "content": "USER"},
+        ],
+    }
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"choices": []},
+        {"choices": [{"message": {"content": None}, "finish_reason": "content_filter"}]},
+        {"choices": [{"message": {"content": "   "}}]},
+        {"nothing": True},
+    ],
+)
+def test_chat_without_text_raises_llm_error(body: dict[str, object]) -> None:
+    with pytest.raises(LLMError):
+        make_client(Recorder([httpx.Response(200, json=body)]), []).chat("S", "U")
+
+
 def test_key_is_sent_only_in_the_authorization_header() -> None:
     recorder = Recorder([embeddings_reply(1)])
     make_client(recorder, []).embed(["hello"])
