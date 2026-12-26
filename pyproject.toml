@@ -1,0 +1,41 @@
+[project]
+name = "docproof"
+version = "0.1.0"
+description = "Answer questions about your documents and check every quote in code."
+requires-python = ">=3.14"
+dependencies = [
+    "pypdf>=7.4.2",
+    "python-dotenv>=1.2.5",
+]
+
+[project.scripts]
+docproof = "docproof.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# The package lives at the top level (docproof/), not under src/.
+module-root = ""
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+strict = true
+files = ["docproof", "tests", "scripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "fpdf2>=2.9.0",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]

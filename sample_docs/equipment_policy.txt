@@ -1,0 +1,27 @@
+FERNHILL LABS: EQUIPMENT POLICY
+
+Fictional sample document for DocProof. Fernhill Labs is a made-up company.
+
+LAPTOPS
+
+Every employee receives a company laptop on their first day. Engineers can choose between a 14-inch and a 16-inch model. Laptops are replaced every three years, or earlier if they are broken and cannot be repaired. The IT team installs the operating system and security software before the laptop is handed over.
+
+MONITORS AND ACCESSORIES
+
+Each office desk has one 27-inch monitor. Employees may borrow a second monitor from the IT team for home use. Keyboards, mice and headsets are ordered through the IT portal and are delivered within five working days.
+
+MOBILE PHONES
+
+Company phones are given only to employees who are on call or who travel for work more than once per month. Personal phones may be used for work email only if the company device management app is installed.
+
+DAMAGE AND REPAIRS
+
+Damage must be reported to the IT team within 48 hours. Accidental damage is repaired at the company's cost. If a device is damaged through clear carelessness a second time within 12 months, the employee may be asked to pay up to 150 euros of the repair cost.
+
+LEAVING THE COMPANY
+
+All equipment must be returned on or before the employee's last working day. Employees may buy their laptop at its remaining book value if it is more than two years old and the IT team has wiped it.
+
+SOFTWARE
+
+Software licences are managed centrally. Employees must not buy software with their own money and claim it as an expense. Requests for new software go through the IT portal and are reviewed for security and cost.
