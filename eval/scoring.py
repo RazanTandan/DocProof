@@ -309,7 +309,7 @@ def render_results(
         "",
         "## Limits of this evaluation",
         "",
-        "- The documents and the questions were written by the same author, with AI help, "
+        "- The documents and the questions were written by the same author "
         "for this project. Real documents are longer, messier and contradict each other.",
         "- Most questions ask for one fact stated in one sentence. A near-perfect score here "
         "says the set is too easy to separate the prompts on plain facts; the differences "

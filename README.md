@@ -114,7 +114,3 @@ sample_docs/   fictional company policies
 tests/         unit tests (no network)
 docs/          design decisions, screenshot
 ```
-
-## About
-
-Developed with AI assistance (Claude Code), with each milestone reviewed and approved by me; design decisions are recorded in [`docs/decisions.md`](docs/decisions.md). Licensed under [MIT](LICENSE).

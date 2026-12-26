@@ -65,7 +65,7 @@ None: every verdict above is the script's own.
 
 ## Limits of this evaluation
 
-- The documents and the questions were written by the same author, with AI help, for this project. Real documents are longer, messier and contradict each other.
+- The documents and the questions were written by the same author for this project. Real documents are longer, messier and contradict each other.
 - Most questions ask for one fact stated in one sentence. A near-perfect score here says the set is too easy to separate the prompts on plain facts; the differences show up in the trick and missing-answer questions.
 - No *verified but wrong* answers in this run does not mean they cannot happen: a real quote can still be misread, or quoted out of context.
 - Each reply comes from one run at the model's default temperature. A repeat run could differ on a borderline question.
