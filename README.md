@@ -1,5 +1,9 @@
 # DocProof
 
+[![CI](https://github.com/RazanTandan/DocProof/actions/workflows/ci.yml/badge.svg)](https://github.com/RazanTandan/DocProof/actions/workflows/ci.yml)
+![Python 3.14](https://img.shields.io/badge/python-3.14-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
 **Ask questions about your documents and get answers whose quotes are checked in code.**
 
 DocProof finds the relevant passages, asks a language model for an answer with exact quotes, then uses plain Python (not the model) to check that every quote really appears in the passage it cites.
@@ -30,6 +34,20 @@ flowchart LR
 | `not_found` | The model reported that the passages do not contain the answer |
 
 > **`verified` means the quotes are real. It does not prove the answer is correct.**
+
+## Tech stack
+
+| Layer | Technology | Role |
+|---|---|---|
+| Language | **Python 3.14**, managed with **uv** | Runtime and dependencies |
+| LLM and embeddings | **Google Gemini API** (free tier): `gemini-3.5-flash-lite`, `gemini-embedding-001` | Answers and semantic search |
+| API client | **httpx** | Direct HTTP calls, with retries and rate limiting; no LLM framework |
+| Retrieval | **NumPy** (cosine similarity) and a hand-written **BM25** | Vector, keyword and hybrid search |
+| Storage | **SQLite** | Chunks, embeddings and embedding cache |
+| PDF parsing | **pypdf** | Text extraction, page by page |
+| Web | **FastAPI** and **uvicorn**, plain HTML and JavaScript | Local web page and JSON API |
+| Quality | **pytest**, **mypy** (strict), **ruff** | Tests, type checking, linting and formatting |
+| CI | **GitHub Actions** | Runs every check on each push |
 
 ## Results
 
@@ -99,4 +117,4 @@ docs/          design decisions, screenshot
 
 ## About
 
-Built with Python, FastAPI, SQLite, NumPy and the Gemini API, called directly with `httpx` (no LLM framework). Developed with AI assistance (Claude Code), with each milestone reviewed and approved by me; design decisions are recorded in [`docs/decisions.md`](docs/decisions.md). Licensed under [MIT](LICENSE).
+Developed with AI assistance (Claude Code), with each milestone reviewed and approved by me; design decisions are recorded in [`docs/decisions.md`](docs/decisions.md). Licensed under [MIT](LICENSE).
