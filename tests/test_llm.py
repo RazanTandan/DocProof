@@ -82,7 +82,7 @@ def test_chat_sends_system_and_user_messages_and_returns_the_text() -> None:
     request = recorder.requests[0]
     assert request.url.path.endswith("/v1beta/openai/chat/completions")
     assert json.loads(request.content) == {
-        "model": "gemini-3.8-flash",
+        "model": "gemini-3.5-flash-lite",
         "messages": [
             {"role": "system", "content": "SYSTEM"},
             {"role": "user", "content": "USER"},

@@ -10,7 +10,7 @@ def test_defaults_when_nothing_is_set() -> None:
     assert settings.api_key == ""
     assert not settings.has_api_key
     assert settings.base_url == DEFAULT_BASE_URL
-    assert settings.chat_model == "gemini-3.8-flash"
+    assert settings.chat_model == "gemini-3.5-flash-lite"
     assert settings.embedding_model == "gemini-embedding-001"
     assert (settings.chunk_words, settings.chunk_overlap) == (120, 30)
     assert settings.db_path == Path("docproof.db")

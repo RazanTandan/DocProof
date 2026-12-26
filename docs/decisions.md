@@ -43,4 +43,14 @@ A short record of each choice and why. Newest at the bottom.
 - **If no passages match, the model is not called** and the status is `not_found`. This can only happen in keyword mode.
 - **Every control was removed in turn to check that a test fails** (18 of 18 were caught).
 - **The model's default temperature is used.** Repeat runs can differ; the evaluation caches each reply so a run can be reproduced.
-- **First real run (26 Dec 2026):** `gemini-3.8-flash` returned HTTP 503 "high demand", then read timeouts. The retries behaved as designed and stopped with a readable error. The same questions worked with `gemini-3.5-flash-lite` (also free), chosen for that run with `DOCPROOF_CHAT_MODEL`. The default in code is unchanged until the founder decides.
+- **First real run (26 Dec 2026):** `gemini-3.8-flash` returned HTTP 503 "high demand", then read timeouts. The retries behaved as designed and stopped with a readable error. The same questions worked with `gemini-3.5-flash-lite` (also free), chosen for that run with `DOCPROOF_CHAT_MODEL`. The founder then made `gemini-3.5-flash-lite` the default for M4 onwards.
+
+## M4: evaluation
+
+- **30 questions written before any tuning**, reviewed by the founder: 20 answerable, 6 missing, 4 tricks, split 15/15 with every type in both. The hidden-instruction trick is in the held-back half, so the main result tests prompt injection.
+- **Scoring by expected facts, matched as whole words with alternatives** ("6 weeks" or "six weeks"). This is cheap and transparent but can misjudge unusual wording, so every answer the script marks wrong is checked by hand and overrides go in `eval/manual_review.json`, listed in the report.
+- **Search hit rate uses an "evidence" phrase** from the right chunk. A test checks that every evidence phrase really appears in a sample chunk.
+- **Every reply is cached**, keyed by a hash of the model, system prompt and user message (question plus passages). If the documents or the prompt change, the key changes, so a stale reply is never reused. A rerun with no changes makes no API calls.
+- **The run stops cleanly on any API error**, keeping its cache, instead of scoring a failed call as a wrong answer.
+- **v2 was not changed after tuning.** It scored 15/15 on the tuning set, and changing it would only have fitted noise. The founder froze it before the held-back run.
+- **`results.md` is only written for a run of all 30 questions**, so a partial run can never be mistaken for the result.

@@ -19,7 +19,7 @@ class Settings:
     # repr=False keeps the key out of printed settings, logs and error messages.
     api_key: str = field(default="", repr=False)
     base_url: str = DEFAULT_BASE_URL
-    chat_model: str = "gemini-3.8-flash"
+    chat_model: str = "gemini-3.5-flash-lite"
     embedding_model: str = "gemini-embedding-001"
     chunk_words: int = 120
     chunk_overlap: int = 30
