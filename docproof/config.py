@@ -24,6 +24,11 @@ class Settings:
     chunk_words: int = 120
     chunk_overlap: int = 30
     db_path: Path = Path("docproof.db")
+    request_timeout: float = 30.0  # seconds to wait for one API reply
+    max_retries: int = 4  # extra attempts after a 429, 5xx or connection error
+    # Seconds between API requests, to stay under the free per-minute limit.
+    min_request_interval: float = 4.0
+    embed_batch_size: int = 50  # texts sent in one embeddings request
 
     @property
     def has_api_key(self) -> bool:
@@ -38,6 +43,16 @@ def _read_int(environ: Mapping[str, str], name: str, default: int) -> int:
         return int(raw)
     except ValueError:
         raise SettingsError(f"{name} must be a whole number, got {raw!r}") from None
+
+
+def _read_float(environ: Mapping[str, str], name: str, default: float) -> float:
+    raw = environ.get(name, "").strip()
+    if raw == "":
+        return default
+    try:
+        return float(raw)
+    except ValueError:
+        raise SettingsError(f"{name} must be a number, got {raw!r}") from None
 
 
 def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
@@ -62,7 +77,21 @@ def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
         chunk_words=_read_int(environ, "DOCPROOF_CHUNK_WORDS", Settings.chunk_words),
         chunk_overlap=_read_int(environ, "DOCPROOF_CHUNK_OVERLAP", Settings.chunk_overlap),
         db_path=Path(text("DOCPROOF_DB_PATH", str(Settings.db_path))),
+        request_timeout=_read_float(environ, "DOCPROOF_REQUEST_TIMEOUT", Settings.request_timeout),
+        max_retries=_read_int(environ, "DOCPROOF_MAX_RETRIES", Settings.max_retries),
+        min_request_interval=_read_float(
+            environ, "DOCPROOF_MIN_REQUEST_INTERVAL", Settings.min_request_interval
+        ),
+        embed_batch_size=_read_int(environ, "DOCPROOF_EMBED_BATCH_SIZE", Settings.embed_batch_size),
     )
+    if settings.request_timeout <= 0:
+        raise SettingsError("DOCPROOF_REQUEST_TIMEOUT must be more than 0")
+    if settings.max_retries < 0 or settings.min_request_interval < 0:
+        raise SettingsError(
+            "DOCPROOF_MAX_RETRIES and DOCPROOF_MIN_REQUEST_INTERVAL cannot be negative"
+        )
+    if settings.embed_batch_size < 1:
+        raise SettingsError("DOCPROOF_EMBED_BATCH_SIZE must be at least 1")
     if settings.chunk_words < 1:
         raise SettingsError("DOCPROOF_CHUNK_WORDS must be at least 1")
     if not 0 <= settings.chunk_overlap < settings.chunk_words:
