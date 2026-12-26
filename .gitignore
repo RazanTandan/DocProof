@@ -20,3 +20,6 @@ learning/
 
 # Private project brief (local only)
 DOCPROOF_HANDOFF.md
+
+# Editor settings
+.vscode/
