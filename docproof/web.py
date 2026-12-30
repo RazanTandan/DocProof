@@ -143,13 +143,16 @@ def safe_filename(name: str | None) -> str:
 
 @app.get("/api/documents")
 def documents() -> dict[str, Any]:
-    """Which files the index currently holds."""
+    """Which files the index holds, and whether AI answers are available."""
     settings = load_settings()
-    if not settings.db_path.exists():
-        return {"sources": []}
-    with Store(settings.db_path) as store:
-        sources = store.sources()
-    return {"sources": [{"source": name, "chunks": count} for name, count in sources]}
+    sources: list[tuple[str, int]] = []
+    if settings.db_path.exists():
+        with Store(settings.db_path) as store:
+            sources = store.sources()
+    return {
+        "answers": settings.has_api_key,  # False means search-only mode
+        "sources": [{"source": name, "chunks": count} for name, count in sources],
+    }
 
 
 @app.post("/api/upload")

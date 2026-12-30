@@ -85,7 +85,7 @@ def test_use_samples_goes_back_to_the_sample_documents() -> None:
 
 
 def test_document_list_is_empty_before_anything_is_indexed() -> None:
-    assert client.get("/api/documents").json() == {"sources": []}
+    assert client.get("/api/documents").json() == {"answers": False, "sources": []}
 
 
 # --- bad uploads are refused, and the old index is kept --------------------------
