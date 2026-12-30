@@ -11,7 +11,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
+      <a class="brand" href="/">
         <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
           <rect x="4" y="2" width="20" height="26" rx="3" fill="currentColor" opacity="0.18"/>
           <rect x="4" y="2" width="20" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -20,95 +20,102 @@
           <path d="M19.8 23.2l2.2 2.2 4.2-4.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span class="brand-name">DocProof</span>
-        <span class="brand-tag">Answers with quotes checked in code</span>
-      </div>
+      </a>
       <span id="mode-pill" class="pill" hidden></span>
     </div>
   </header>
 
   <div class="layout">
-    <aside class="sidebar">
-      <section class="card">
-        <div class="card-head">
-          <h2>Documents</h2>
-          <button type="button" id="samples-button" class="btn btn-ghost btn-small">Use samples</button>
-        </div>
-        <ul id="source-list" class="source-list"></ul>
-        <p id="sources-empty" class="muted small" hidden>No documents indexed yet.</p>
-
-        <form id="upload-form" class="upload-form">
-          <label for="files" id="dropzone" class="dropzone">
-            <svg class="dropzone-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 16V4m0 0l-4.5 4.5M12 4l4.5 4.5M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"
-                    fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span class="dropzone-title">Drop files here or <span class="link">browse</span></span>
-            <span class="dropzone-hint">PDF, TXT or MD &middot; up to 10 MB</span>
-            <input type="file" id="files" name="files" accept=".pdf,.txt,.md" multiple class="visually-hidden">
-          </label>
-          <ul id="selected-files" class="selected-files"></ul>
-          <button type="submit" id="upload-button" class="btn btn-primary btn-block" disabled>Upload and index</button>
-        </form>
-        <p id="upload-status" class="notice" hidden></p>
+    <main class="main">
+      <section class="hero">
+        <h1>Ask your documents</h1>
+        <p class="lead">Get answers backed by exact quotes. Every quote is checked, word for word,
+          against the passage it cites.</p>
       </section>
 
-      <p class="fineprint">Uploading replaces the documents being searched. Files are not stored; only their text is
-        indexed. With an API key, text is sent to Google's free tier, which may use it to improve its products.
-        <strong>Do not upload private or personal files.</strong></p>
-    </aside>
-
-    <main class="main">
-      <form id="ask-form" class="card composer">
-        <label for="question" class="composer-label">Ask a question</label>
+      <form id="ask-form" class="composer">
+        <label for="question" class="visually-hidden">Your question</label>
         <textarea id="question" name="question" rows="3" maxlength="500" required
-                  placeholder="For example: How many days of annual leave do full-time employees get?"></textarea>
+                  placeholder="Ask anything about your documents..."></textarea>
+
+        <div id="options" class="options" hidden>
+          <label class="field">
+            <span class="field-label">Prompt</span>
+            <select id="prompt">
+              <option value="v2">v2 &middot; improved</option>
+              <option value="v1">v1 &middot; baseline</option>
+            </select>
+            <span class="field-help">v2 adds stricter rules and worked examples.</span>
+          </label>
+          <label class="field">
+            <span class="field-label">Search</span>
+            <select id="mode">
+              <option value="">Automatic</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="vector">Vector</option>
+              <option value="keyword">Keyword</option>
+            </select>
+            <span class="field-help">Automatic uses hybrid with an API key, keyword without.</span>
+          </label>
+        </div>
+
         <div class="composer-bar">
-          <div class="options">
-            <label class="field">
-              <span>Prompt</span>
-              <select id="prompt">
-                <option value="v2">v2 &middot; improved</option>
-                <option value="v1">v1 &middot; baseline</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Search</span>
-              <select id="mode">
-                <option value="">Automatic</option>
-                <option value="hybrid">Hybrid</option>
-                <option value="vector">Vector</option>
-                <option value="keyword">Keyword</option>
-              </select>
-            </label>
-          </div>
+          <button type="button" id="options-toggle" class="btn btn-quiet" aria-expanded="false" aria-controls="options">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            Options
+          </button>
           <div class="composer-actions">
-            <span class="kbd-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
-            <button type="submit" id="ask-button" class="btn btn-primary">Ask</button>
+            <span id="char-count" class="char-count" aria-live="polite">0 / 500</span>
+            <button type="submit" id="ask-button" class="btn btn-primary btn-large">
+              <span id="ask-label">Ask</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
           </div>
         </div>
       </form>
+      <p class="hint"><kbd>Enter</kbd> to ask &middot; <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line</p>
 
-      <div id="examples" class="examples" hidden>
-        <span class="examples-label">Try</span>
+      <div id="empty-state" class="empty-state">
+        <section id="examples" class="section" hidden>
+          <h2 class="section-title">Try a question</h2>
+          <div id="example-list" class="example-grid"></div>
+        </section>
+
+        <section class="section">
+          <h2 class="section-title">How it works</h2>
+          <ol class="steps">
+            <li>
+              <span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+              <strong>Search</strong>
+              <span>Finds the passages in your documents that best match the question.</span>
+            </li>
+            <li>
+              <span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+              <strong>Answer</strong>
+              <span>The model answers only from those passages and quotes them exactly.</span>
+            </li>
+            <li>
+              <span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <strong>Verify</strong>
+              <span>Code checks every quote against its passage. No match, no &ldquo;verified&rdquo;.</span>
+            </li>
+          </ol>
+        </section>
       </div>
 
-      <section id="empty-state" class="card empty-state">
-        <h3>How it works</h3>
-        <ol class="steps">
-          <li><span class="step-num">1</span><div><strong>Search</strong><span>Finds the passages that match your question.</span></div></li>
-          <li><span class="step-num">2</span><div><strong>Answer</strong><span>The model answers from those passages, with exact quotes.</span></div></li>
-          <li><span class="step-num">3</span><div><strong>Verify</strong><span>Code checks that every quote is really in the passage it cites.</span></div></li>
-        </ol>
-      </section>
-
       <section id="loading" class="card loading" hidden>
-        <span class="spinner" aria-hidden="true"></span>
-        <span>Searching the documents and checking quotes...</span>
+        <div class="loading-head">
+          <span class="spinner" aria-hidden="true"></span>
+          <span role="status">Searching your documents and checking quotes...</span>
+        </div>
+        <div class="skeleton" aria-hidden="true"><span></span><span></span><span class="short"></span></div>
       </section>
 
-      <p id="error" class="notice notice-error" hidden></p>
+      <p id="error" class="notice notice-error" role="alert" hidden></p>
 
-      <section id="result" class="card result" hidden>
+      <section id="result" class="card result" hidden aria-live="polite">
+        <p id="result-question" class="result-question"></p>
+
         <div id="status" class="status">
           <svg class="status-icon icon-verified" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <svg class="status-icon icon-unverified" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l10 17.4H2z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 9.5v4.5M12 17v.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
@@ -120,26 +127,68 @@
         </div>
 
         <div id="answer-block" class="block">
-          <h3>Answer</h3>
+          <h3 class="block-title">Answer</h3>
           <p id="answer" class="answer"></p>
         </div>
 
         <div id="citations-block" class="block">
-          <h3>Citations</h3>
+          <h3 class="block-title">Sources quoted</h3>
           <ol id="citations" class="citations"></ol>
         </div>
 
         <details id="passages-box" class="block passages-box">
-          <summary>Passages sent to the model <span id="passage-count" class="count"></span></summary>
+          <summary>
+            <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Passages sent to the model <span id="passage-count" class="count"></span>
+          </summary>
           <ol id="passages" class="passages"></ol>
         </details>
 
         <p id="meta" class="meta"></p>
       </section>
 
-      <p class="disclaimer"><strong>verified</strong> means every quote was found in the passage it cites.
+      <p class="disclaimer"><strong>Verified</strong> means every quote was found in the passage it cites.
         It does not prove that the answer is correct or that the quote supports it.</p>
     </main>
+
+    <aside class="sidebar" aria-label="Documents">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Documents</h2>
+            <p id="sources-summary" class="panel-sub"></p>
+          </div>
+          <button type="button" id="samples-button" class="btn btn-quiet btn-small">Reset to samples</button>
+        </div>
+
+        <ul id="source-list" class="source-list"></ul>
+        <p id="sources-empty" class="empty-note" hidden>No documents yet. Upload some below.</p>
+
+        <div class="panel-section">
+          <h3 class="panel-title small">Use your own</h3>
+          <form id="upload-form" class="upload-form">
+            <label for="files" id="dropzone" class="dropzone">
+              <span class="dropzone-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4.5 4.5M12 4l4.5 4.5M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="dropzone-title">Drop files or <span class="link">browse</span></span>
+              <span class="dropzone-hint">PDF, TXT or MD &middot; up to 10 files, 10 MB</span>
+              <input type="file" id="files" name="files" accept=".pdf,.txt,.md" multiple class="visually-hidden">
+            </label>
+            <ul id="selected-files" class="selected-files"></ul>
+            <button type="submit" id="upload-button" class="btn btn-primary btn-block" hidden>Upload and index</button>
+          </form>
+          <p id="upload-status" class="notice" role="status" hidden></p>
+        </div>
+
+        <div class="callout">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <p>Uploads replace the current documents. Files are not kept; only their text is indexed.
+            With an API key, text goes to Google's free tier, which may use it to improve its products.
+            <strong>Do not upload private or personal files.</strong></p>
+        </div>
+      </section>
+    </aside>
   </div>
 </body>
 </html>
