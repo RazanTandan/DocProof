@@ -5,13 +5,6 @@ const $ = (id) => document.getElementById(id);
 
 const MAX_QUESTION_CHARS = 500;
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
-const SAMPLE_FILES = ["leave_policy.txt", "expense_policy.md", "it_security_policy.pdf"];
-const SAMPLE_QUESTIONS = [
-  "How many days of annual leave do full-time employees get?",
-  "Someone stole my work laptop. How fast must I report it?",
-  "Can I bring my dog to the office?",
-  "Which cities have the 300 euro hotel limit per night?",
-];
 
 const STATUS_TEXT = {
   verified: ["Verified", "Every quote was found, word for word, in the passage it cites."],
@@ -82,26 +75,6 @@ function showSources(sources) {
     ? `${plural(sources.length, "file")} · ${plural(chunks, "chunk")}`
     : "Nothing indexed";
   $("sources-empty").hidden = sources.length > 0;
-
-  const names = sources.map((s) => s.source);
-  const isSamples = SAMPLE_FILES.every((name) => names.includes(name));
-  showExamples(isSamples ? SAMPLE_QUESTIONS : []);
-}
-
-function showExamples(questions) {
-  const list = $("example-list");
-  list.replaceChildren();
-  for (const question of questions) {
-    const button = el("button", "example", question);
-    button.type = "button";
-    button.addEventListener("click", () => {
-      $("question").value = question;
-      updateCharCount();
-      ask(question);
-    });
-    list.append(button);
-  }
-  $("examples").hidden = questions.length === 0;
 }
 
 // --- uploads --------------------------------------------------------------------
