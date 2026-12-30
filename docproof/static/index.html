@@ -11,8 +11,24 @@
   <main>
     <header>
       <h1>DocProof</h1>
-      <p class="tagline">Ask about the sample documents. Every quote in the answer is checked in code.</p>
+      <p class="tagline">Ask about your documents. Every quote in the answer is checked in code.</p>
     </header>
+
+    <section class="documents">
+      <div class="documents-head">
+        <h2>Documents</h2>
+        <button type="button" id="samples-button" class="secondary">Use sample documents</button>
+      </div>
+      <p id="sources" class="sources">Loading...</p>
+      <form id="upload-form" class="upload">
+        <input type="file" id="files" name="files" accept=".pdf,.txt,.md" multiple required>
+        <button type="submit" id="upload-button">Upload and index</button>
+      </form>
+      <p id="upload-status" class="upload-status" hidden></p>
+      <p class="privacy">PDF (with text, not scanned), .txt or .md, up to 10 MB. Uploading replaces the
+        documents being searched. With an API key, the text is sent to Google's free tier, which may use it
+        to improve its products: <strong>do not upload private or personal files.</strong></p>
+    </section>
 
     <form id="ask-form">
       <label for="question">Question</label>

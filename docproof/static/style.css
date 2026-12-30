@@ -71,3 +71,15 @@ summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 
 .meta { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
 .error { color: #9b1c1c; background: #fde8e8; padding: 10px 14px; border-radius: 8px; }
+
+.documents { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+.documents-head { display: flex; justify-content: space-between; align-items: center; }
+.documents h2 { margin: 0; }
+.sources { margin: 8px 0 12px; font-size: 14px; }
+.upload { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border: 0; padding: 0; }
+.upload input[type="file"] { font: inherit; font-size: 14px; flex: 1; }
+.upload button { margin-left: 0; }
+button.secondary { margin-left: 0; color: var(--accent); background: #fff; border: 1px solid var(--accent); padding: 6px 14px; }
+.upload-status { font-size: 14px; margin: 10px 0 0; }
+.upload-status.error { color: #9b1c1c; }
+.privacy { font-size: 13px; color: var(--muted); margin: 10px 0 0; }

@@ -64,3 +64,12 @@ A short record of each choice and why. Newest at the bottom.
 - **API errors become readable HTTP errors**: 400 for a missing index or bad settings, 429 for a free-tier limit, 502 for other API failures. The key never appears in them (tested).
 - **`/?q=...` fills in and asks a question.** Added so the README screenshot could be taken from a real run with headless Edge.
 - **MIT licence**, chosen by the founder.
+
+## After M5: uploads in the web page
+
+- **Uploads were out of scope in the handoff; the founder added them.** The page can upload `.pdf`, `.txt` and `.md` files and ask about them, or go back to the sample documents.
+- **An upload replaces the index**, using the same `build_index` as `docproof index`, so a failed upload (no readable text, API error) keeps the previous documents.
+- **Uploaded files are never kept.** They are written to a temporary folder only while they are indexed; the index stores their text chunks.
+- **Limits and checks:** at most 10 files and 10 MB per upload; only the three file types; a `.pdf` must start with `%PDF-`; file names are cut to their last part, so `../../x.txt` becomes `x.txt` and cannot write elsewhere; hidden names such as `.env` are refused.
+- **The page warns that text goes to Google's free tier**, which may use it to improve its products.
+- **The evaluation refuses to run unless the index holds exactly the sample documents**, so an upload cannot silently change the published scores.

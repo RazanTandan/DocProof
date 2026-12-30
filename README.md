@@ -74,6 +74,8 @@ uv run docproof ask "How many days of annual leave do full-time employees get?"
 uv run docproof serve        # web page at http://127.0.0.1:8000
 ```
 
+On the web page you can **upload your own PDF, .txt or .md files** (up to 10 MB) and ask about them, or switch back to the sample documents.
+
 Without an API key, DocProof runs in **search-only mode** and shows matching passages. For AI answers:
 
 1. Create a free key in [Google AI Studio](https://aistudio.google.com/). Billing is not needed.

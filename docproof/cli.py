@@ -9,7 +9,7 @@ from docproof.config import SettingsError, load_settings
 from docproof.documents import DocumentError, load_folder
 from docproof.llm import GeminiClient, LLMError
 from docproof.search import MODES, Mode, SearchError, SearchResult, find_passages
-from docproof.store import Store, StoreError, index_folder
+from docproof.store import StoreError, build_index
 
 
 def cmd_chunks(folder: Path) -> int:
@@ -32,33 +32,13 @@ def cmd_chunks(folder: Path) -> int:
 
 def cmd_index(folder: Path) -> int:
     settings = load_settings()
-    with Store(settings.db_path) as store:
-        if settings.has_api_key:
-            with GeminiClient(settings) as client:
-                report = index_folder(
-                    store,
-                    folder,
-                    settings.chunk_words,
-                    settings.chunk_overlap,
-                    client,
-                    settings.embedding_model,
-                    settings.embed_batch_size,
-                )
-        else:
-            print(
-                "No GEMINI_API_KEY: indexing text only. Keyword search will work; "
-                "vector and hybrid search need a key.",
-                file=sys.stderr,
-            )
-            report = index_folder(
-                store,
-                folder,
-                settings.chunk_words,
-                settings.chunk_overlap,
-                None,
-                settings.embedding_model,
-                settings.embed_batch_size,
-            )
+    if not settings.has_api_key:
+        print(
+            "No GEMINI_API_KEY: indexing text only. Keyword search will work; "
+            "vector and hybrid search need a key.",
+            file=sys.stderr,
+        )
+    report = build_index(settings, folder)
     for warning in report.warnings:
         print(f"warning: {warning}", file=sys.stderr)
     print(f"Indexed {report.chunks} chunks from {report.files} files into {settings.db_path}")

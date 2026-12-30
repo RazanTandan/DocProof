@@ -104,6 +104,74 @@ async function ask(question) {
   }
 }
 
+// --- documents: what is being searched, uploads and the sample documents ---------
+
+const uploadForm = document.getElementById("upload-form");
+const uploadButton = document.getElementById("upload-button");
+const samplesButton = document.getElementById("samples-button");
+const uploadStatus = document.getElementById("upload-status");
+
+async function loadSources() {
+  const box = document.getElementById("sources");
+  try {
+    const data = await (await fetch("/api/documents")).json();
+    if (data.sources.length === 0) {
+      box.textContent = "No documents indexed yet. Upload a file or use the sample documents.";
+      return;
+    }
+    const names = data.sources.map((s) => `${s.source} (${s.chunks} chunks)`);
+    box.textContent = `Searching: ${names.join(", ")}`;
+  } catch {
+    box.textContent = "Could not load the document list.";
+  }
+}
+
+function showUploadStatus(message, isError) {
+  uploadStatus.textContent = message;
+  uploadStatus.className = isError ? "upload-status error" : "upload-status";
+  uploadStatus.hidden = false;
+}
+
+async function rebuild(url, options, busyText) {
+  uploadButton.disabled = true;
+  samplesButton.disabled = true;
+  showUploadStatus(busyText, false);
+  try {
+    const response = await fetch(url, { method: "POST", ...options });
+    const data = await response.json();
+    if (!response.ok) {
+      showUploadStatus(typeof data.detail === "string" ? data.detail : "Upload failed.", true);
+      return;
+    }
+    let message = `Indexed ${data.chunks} chunks from ${data.files} file(s).`;
+    if (!data.embeddings) message += " No API key: keyword search only.";
+    if (data.warnings.length) message += ` Warnings: ${data.warnings.join("; ")}`;
+    showUploadStatus(message, false);
+    resultBox.hidden = true;
+  } catch {
+    showUploadStatus("Could not reach the DocProof server.", true);
+  } finally {
+    uploadButton.disabled = false;
+    samplesButton.disabled = false;
+    loadSources();
+  }
+}
+
+uploadForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const body = new FormData();
+  for (const file of document.getElementById("files").files) body.append("files", file);
+  rebuild("/api/upload", { body }, "Reading and indexing... (a long PDF can take a minute)");
+});
+
+samplesButton.addEventListener("click", () => {
+  rebuild("/api/use-samples", {}, "Indexing the sample documents...");
+});
+
+loadSources();
+
+// --- questions ---------------------------------------------------------------
+
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   ask(document.getElementById("question").value);

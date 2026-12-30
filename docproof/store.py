@@ -9,8 +9,9 @@ from typing import Protocol
 
 import numpy as np
 
+from docproof.config import Settings
 from docproof.documents import Chunk, load_folder
-from docproof.llm import Vectors
+from docproof.llm import GeminiClient, Vectors
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS chunks (
@@ -143,6 +144,13 @@ class Store:
             embeddings = np.stack([_from_blob(r[4]) for r in rows])
         return Index(chunks=chunks, embeddings=embeddings, embedding_model=model)
 
+    def sources(self) -> list[tuple[str, int]]:
+        """Each file in the index with its number of chunks, in indexing order."""
+        rows = self.conn.execute(
+            "SELECT source, COUNT(*) FROM chunks GROUP BY source ORDER BY MIN(id)"
+        ).fetchall()
+        return [(row[0], row[1]) for row in rows]
+
 
 def embed_with_cache(
     store: Store, embedder: Embedder, model: str, texts: list[str], batch_size: int
@@ -206,3 +214,28 @@ def index_folder(
         embedding_model=model,
         newly_embedded=newly_embedded,
     )
+
+
+def build_index(settings: Settings, folder: Path) -> IndexReport:
+    """Replace the index with a folder: with embeddings if there is a key, else text only."""
+    with Store(settings.db_path) as store:
+        if not settings.has_api_key:
+            return index_folder(
+                store,
+                folder,
+                settings.chunk_words,
+                settings.chunk_overlap,
+                None,
+                settings.embedding_model,
+                settings.embed_batch_size,
+            )
+        with GeminiClient(settings) as client:
+            return index_folder(
+                store,
+                folder,
+                settings.chunk_words,
+                settings.chunk_overlap,
+                client,
+                settings.embedding_model,
+                settings.embed_batch_size,
+            )

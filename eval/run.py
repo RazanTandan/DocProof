@@ -19,7 +19,7 @@ from docproof.answer import PROMPT_VERSIONS, ChatFunction, answer_question
 from docproof.config import load_settings
 from docproof.llm import GeminiClient, LLMError, RateLimitError
 from docproof.search import MODES, check_vectors_usable, search
-from docproof.store import Store, embed_with_cache
+from docproof.store import Index, Store, embed_with_cache
 from eval.scoring import (
     EVAL_DIR,
     Row,
@@ -32,8 +32,15 @@ from eval.scoring import (
 )
 
 CACHE_DIR = EVAL_DIR / "cache"
+SAMPLE_DOCS = EVAL_DIR.parent / "sample_docs"
 RESULTS_PATH = EVAL_DIR / "results.md"
 TOP_K = 4
+
+
+def index_is_sample_docs(index: Index, folder: Path = SAMPLE_DOCS) -> bool:
+    """The questions are about the sample documents, so the index must hold exactly them."""
+    expected = {p.name for p in folder.iterdir() if p.is_file()}
+    return {chunk.source for chunk in index.chunks} == expected
 
 
 def cached_chat(chat: ChatFunction, model: str, cache_dir: Path) -> ChatFunction:
@@ -70,6 +77,13 @@ def main(argv: list[str] | None = None) -> int:
 
     with Store(settings.db_path) as store, GeminiClient(settings) as client:
         index = store.load_index()
+        if not index_is_sample_docs(index):
+            print(
+                "error: the index does not hold exactly the sample documents (were other "
+                "files uploaded?). Run `uv run docproof index sample_docs` first.",
+                file=sys.stderr,
+            )
+            return 1
         check_vectors_usable(index, settings.embedding_model)
         chat = cached_chat(client.chat, settings.chat_model, CACHE_DIR)
         try:

@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from docproof import cli, search, web
+from docproof import store as store_module
 from docproof.config import load_settings
 from docproof.llm import LLMError, Vectors
 from docproof.store import Store, index_folder
@@ -49,6 +50,7 @@ def with_fake_key(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GEMINI_API_KEY", "fake-key-123")
     monkeypatch.setattr(web, "GeminiClient", FakeClient)
     monkeypatch.setattr(search, "GeminiClient", FakeClient)
+    monkeypatch.setattr(store_module, "GeminiClient", FakeClient)
     monkeypatch.setattr(FakeClient, "fail_with", None)
     settings = load_settings()
     with Store(settings.db_path) as store:
